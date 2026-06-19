@@ -1,0 +1,278 @@
+====================================
+🚀 QUICK SETUP GUIDE
+====================================
+
+📁 FILE STRUCTURE:
+├── config/
+│   ├── db.php          (Database connection)
+│   └── mailer.php      (Email sender)
+├── includes/
+│   ├── header.php      (Header template)
+│   └── footer.php      (Footer template)
+├── css/
+│   └── style.css       (Design)
+├── js/
+│   └── app.js          (JavaScript)
+├── index.php           (Home page)
+├── request-otp.php     ⭐ EMAIL DALNA
+├── verify-otp.php      ⭐ OTP VERIFY KARNA
+├── login.php           (Direct password login)
+├── register.php        (Registration)
+├── dashboard.php       (Protected dashboard)
+├── logout.php          (Logout)
+├── database.sql        (Database setup)
+└── setup_db.php        (Auto setup)
+
+====================================
+STEP 1: DATABASE SETUP
+====================================
+
+Option A: Automatic (Recommended)
+1. Open: http://localhost/setup_db.php
+2. Done!
+
+Option B: Manual (PhpMyAdmin)
+1. Create database: ai_platform
+2. Copy content from database.sql
+3. Paste in SQL tab
+4. Execute
+
+Option C: Command Line
+mysql -u root
+> CREATE DATABASE ai_platform;
+> USE ai_platform;
+> (paste database.sql content)
+
+====================================
+STEP 2: EMAIL CONFIGURATION
+====================================
+
+Open: config/mailer.php
+
+Default uses PHP mail() function.
+
+For Gmail:
+1. Download PHPMailer
+2. Update mailer.php with SMTP settings
+
+====================================
+STEP 3: FOLDER PERMISSIONS
+====================================
+
+chmod 755 config/
+chmod 755 includes/
+chmod 755 css/
+chmod 755 js/
+chmod 644 *.php
+
+====================================
+STEP 4: TEST SYSTEM
+====================================
+
+1. Go to: http://localhost/index.php
+2. Click: "Start Editing"
+3. Enter email: test@example.com
+4. Check inbox for OTP
+5. Enter 6-digit code
+6. Dashboard open!
+
+====================================
+🔑 KEY FEATURES
+====================================
+
+✅ OTP Email Verification
+✅ 6-digit security code
+✅ 10 minute expiry
+✅ 5 attempt limit
+✅ Email validation
+✅ Password hashing
+✅ Session management
+✅ Dark theme glassmorphism
+✅ Responsive design
+
+====================================
+📧 HOW IT WORKS
+====================================
+
+USER FLOW:
+1. Home page (index.php)
+2. Enter email (request-otp.php)
+3. OTP bhejta hai email par
+4. User code daalta hai (verify-otp.php)
+5. Dashboard access! (dashboard.php)
+6. Logout (logout.php)
+
+DATABASE FLOW:
+1. Email enter → create user record
+2. OTP generate → save with timestamp
+3. Code submit → verify OTP
+4. Mark is_verified = 1
+5. Create session
+6. Access dashboard
+
+====================================
+🔧 TROUBLESHOOTING
+====================================
+
+Problem: Email nahi aa raha
+Solution: Check mail() enabled in php.ini
+         Use SMTP instead
+
+Problem: Database connection error
+Solution: Check username/password in config/db.php
+         Check database name is "ai_platform"
+
+Problem: Session nahi work kar raha
+Solution: Check session.save_path in php.ini
+         Check folder permissions
+
+Problem: OTP database column missing
+Solution: Run database.sql again
+         Or use ALTER TABLE ADD COLUMN
+
+====================================
+📝 CUSTOMIZATION
+====================================
+
+Change email sender:
+→ config/mailer.php (line 58)
+
+Change OTP expiry time:
+→ config/mailer.php (line 80)
+→ Change 10 to 5 (5 minutes)
+
+Change styling:
+→ css/style.css
+→ include/header.php (Tailwind classes)
+
+Change database name:
+→ config/db.php (line 6)
+
+====================================
+🎨 PAGES
+====================================
+
+index.php
+- Home page
+- Links to request OTP or login
+
+request-otp.php ⭐ MAIN
+- Email input form
+- OTP generation
+- Email sending
+- Error handling
+
+verify-otp.php ⭐ MAIN
+- 6-digit code input
+- OTP verification
+- Expiry checking
+- Attempt limiting
+
+login.php
+- Email + password
+- Alternative login
+
+register.php
+- New user registration
+- Username, email, password
+
+dashboard.php
+- User profile
+- Protected page
+- Welcome message
+- Account info
+
+logout.php
+- Session destroy
+- Redirect to home
+
+====================================
+💾 DATABASE SCHEMA
+====================================
+
+Table: users
+- id (INT) - Primary Key
+- username (VARCHAR)
+- email (VARCHAR) - UNIQUE
+- alternate_email (VARCHAR)
+- password_hash (VARCHAR)
+- otp_code (VARCHAR 6)
+- otp_created_at (TIMESTAMP)
+- is_verified (BOOLEAN)
+- role (VARCHAR)
+- created_at (TIMESTAMP)
+- updated_at (TIMESTAMP)
+
+====================================
+✨ FEATURES OVERVIEW
+====================================
+
+Authentication:
+✓ Email verification
+✓ OTP-based login
+✓ Password hashing
+✓ Session management
+
+Security:
+✓ CSRF protection ready
+✓ SQL injection prevention
+✓ Password hash (bcrypt)
+✓ OTP expiry
+
+User Experience:
+✓ Dark theme
+✓ Glassmorphism UI
+✓ Responsive design
+✓ Error messages
+✓ Success messages
+
+====================================
+🌐 BROWSER COMPATIBILITY
+====================================
+
+✓ Chrome (latest)
+✓ Firefox (latest)
+✓ Safari (latest)
+✓ Edge (latest)
+✓ Mobile browsers
+
+====================================
+📊 FILE SIZES
+====================================
+
+config/db.php          - 600 bytes
+config/mailer.php      - 2.5 KB
+request-otp.php        - 3.7 KB
+verify-otp.php         - 4.6 KB
+dashboard.php          - 3.2 KB
+login.php              - 1.8 KB
+index.php              - 1.7 KB
+
+====================================
+🔗 URLS
+====================================
+
+Home:           http://localhost/index.php
+Request OTP:    http://localhost/request-otp.php
+Verify OTP:     http://localhost/verify-otp.php
+Login:          http://localhost/login.php
+Dashboard:      http://localhost/dashboard.php
+Logout:         http://localhost/logout.php
+Setup DB:       http://localhost/setup_db.php
+
+====================================
+✍️ ADMIN NOTES
+====================================
+
+1. Change email sender address in mailer.php
+2. Configure SMTP if mail() doesn't work
+3. Update database credentials in db.php
+4. Set proper file permissions
+5. Enable sessions in PHP
+6. Test email sending before live
+
+====================================
+Version: 1.0
+Last Updated: June 2024
+Author: Abdullah AI Studio
+====================================

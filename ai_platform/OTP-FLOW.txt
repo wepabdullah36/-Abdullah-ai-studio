@@ -1,0 +1,402 @@
+═══════════════════════════════════════════════════════════════════════════════
+🔐 OTP EMAIL VERIFICATION COMPLETE FLOW
+═══════════════════════════════════════════════════════════════════════════════
+
+STEP 1: USER VISITS HOME
+═══════════════════════════════════════════════════════════════════════════════
+
+URL: http://localhost/index.php
+
+┌──────────────────────────────────────────┐
+│  🎨 Abdullah AI Studio                   │
+│                                          │
+│  AI-Powered Photo Editing Platform       │
+│                                          │
+│  [🚀 Start Editing]  [🔑 Direct Login]  │
+│                                          │
+│  ⚡ Email-based Login                    │
+│  🔐 OTP Verification                     │
+│  🎯 Secure & Fast                        │
+└──────────────────────────────────────────┘
+
+USER CLICKS: "Start Editing"
+REDIRECTS TO: request-otp.php
+
+
+═══════════════════════════════════════════════════════════════════════════════
+STEP 2: REQUEST OTP PAGE
+═══════════════════════════════════════════════════════════════════════════════
+
+URL: http://localhost/request-otp.php
+
+┌──────────────────────────────────────────┐
+│          🔐 Verification                 │
+│                                          │
+│      Apni email enter karein             │
+│                                          │
+│      ┌────────────────────────┐         │
+│      │ your@email.com         │         │
+│      └────────────────────────┘         │
+│                                          │
+│      [📧 OTP Bhejein]                   │
+│                                          │
+│      Pehle se account hai?               │
+│      Login karein                        │
+└──────────────────────────────────────────┘
+
+BACKEND PROCESS:
+1. Validate email format
+2. Check if email exists in database
+3. Generate 6-digit OTP
+   Example: 462891
+4. Get current timestamp
+5. If user exists:
+   → UPDATE users SET otp_code='462891', otp_created_at=NOW()
+6. If user NOT exists:
+   → INSERT INTO users (email, otp_code, otp_created_at) 
+      VALUES ('test@example.com', '462891', NOW())
+7. Send HTML email with OTP
+8. Save email in session: $_SESSION['temp_email']
+9. Show: "✅ OTP aapke email par bhej diya gaya!"
+
+DATABASE CHANGES AFTER STEP 2:
+┌────┬──────────────────┬──────────┬─────────────────────┐
+│ id │ email            │ otp_code │ otp_created_at      │
+├────┼──────────────────┼──────────┼─────────────────────┤
+│ 1  │ test@example.com │ 462891   │ 2024-06-18 15:30:45 │
+└────┴──────────────────┴──────────┴─────────────────────┘
+
+
+═══════════════════════════════════════════════════════════════════════════════
+STEP 2.5: EMAIL RECEIVED
+═══════════════════════════════════════════════════════════════════════════════
+
+EMAIL SUBJECT: 🔐 Your AI Studio Verification Code
+
+┌────────────────────────────────────────────────────────┐
+│  AI Studio Verification                                │
+│                                                        │
+│  Welcome back! Yeh aapka verification code hai:       │
+│                                                        │
+│  ┌──────────────────────────────────────┐            │
+│  │      462891                          │            │
+│  └──────────────────────────────────────┘            │
+│                                                        │
+│  Yeh code sirf 10 minutes ke liye valid hai.         │
+│                                                        │
+│  Agar aapne yeh request nahi ki, to ignore kar dein.│
+│                                                        │
+│  © 2024 AI Studio. All rights reserved.             │
+└────────────────────────────────────────────────────────┘
+
+USER COPIES: 462891
+
+
+═══════════════════════════════════════════════════════════════════════════════
+STEP 3: VERIFY OTP PAGE
+═══════════════════════════════════════════════════════════════════════════════
+
+URL: http://localhost/verify-otp.php
+
+┌──────────────────────────────────────────┐
+│          🔐 Verify Code                  │
+│                                          │
+│  test@example.com                        │
+│                                          │
+│  6-digit code check karein              │
+│                                          │
+│      ┌────────────────────────┐         │
+│      │ 462891                 │         │
+│      └────────────────────────┘         │
+│                                          │
+│      [✓ Verify & Login]                 │
+│                                          │
+│  OTP nahi mila?                         │
+│  Naya OTP bhejwayein                    │
+└──────────────────────────────────────────┘
+
+BACKEND PROCESS:
+1. Check if temp_email in session
+2. User enters: 462891
+3. Fetch user from database WHERE email = $_SESSION['temp_email']
+4. Check database value:
+   - otp_code = 462891? ✅ YES
+   - is NOT expired? (created_at > now - 10 min) ✅ YES
+   - attempts < 5? ✅ YES
+5. All checks passed!
+6. UPDATE users SET otp_code=NULL, is_verified=1
+7. Create session:
+   $_SESSION['user_id'] = 1
+   $_SESSION['email'] = 'test@example.com'
+   $_SESSION['username'] = 'testuser'
+8. Remove temp session:
+   unset($_SESSION['temp_email'])
+   unset($_SESSION['otp_attempt'])
+9. Redirect to: dashboard.php
+
+DATABASE CHANGES AFTER STEP 3:
+┌────┬──────────────────┬──────────┬─────────────────────┬──────────────┐
+│ id │ email            │ otp_code │ otp_created_at      │ is_verified  │
+├────┼──────────────────┼──────────┼─────────────────────┼──────────────┤
+│ 1  │ test@example.com │ NULL     │ 2024-06-18 15:30:45 │ 1 (TRUE)     │
+└────┴──────────────────┴──────────┴─────────────────────┴──────────────┘
+
+
+═══════════════════════════════════════════════════════════════════════════════
+STEP 4: DASHBOARD PAGE (SUCCESS!)
+═══════════════════════════════════════════════════════════════════════════════
+
+URL: http://localhost/dashboard.php
+
+┌───────────────────────────────────────────────────────┐
+│  👋 Welcome, testuser                                 │
+│                                                       │
+│  📧 Email: test@example.com                          │
+│  ✅ Account Verified                                 │
+│                                                       │
+│  ┌─────────────┬──────────────┬────────────────┐    │
+│  │ 📷 New Edit │ 📁 Projects  │ ⚙️ Settings   │    │
+│  │             │              │                │    │
+│  │ Start       │ View your    │ Manage your    │    │
+│  │ editing     │ saved        │ account        │    │
+│  │ a photo     │ projects     │                │    │
+│  └─────────────┴──────────────┴────────────────┘    │
+│                                                       │
+│  ✨ Features                                         │
+│                                                       │
+│  🎨 Photo Filters  ✏️ Text & Stickers               │
+│  🎯 Adjustments    💾 Export Options                │
+│                                                       │
+│  📌 Account Status: Verified ✅                     │
+│  📅 Member Since: 18 Jun, 2024                      │
+│  🔐 Role: user                                       │
+└───────────────────────────────────────────────────────┘
+
+USER IS NOW LOGGED IN! ✅
+
+
+═══════════════════════════════════════════════════════════════════════════════
+ERROR SCENARIOS
+═══════════════════════════════════════════════════════════════════════════════
+
+SCENARIO 1: WRONG OTP CODE
+────────────────────────────
+
+User enters: 123456 (wrong)
+Database OTP: 462891
+
+✗ Check fails!
+→ Increment attempt counter: $_SESSION['otp_attempt'] = 1
+→ Show error: "❌ Ghalat Code! 4 attempts baaki hain."
+→ User stays on verify-otp.php
+→ Can try again
+
+
+SCENARIO 2: OTP EXPIRED (> 10 MINUTES)
+──────────────────────────────────────
+
+Created at: 2024-06-18 15:30:45
+Current time: 2024-06-18 15:41:00 (11 minutes later)
+
+✗ Expiry check fails!
+→ Show error: "⏰ OTP expire ho gaya! Naya OTP manga."
+→ Provide link to request-otp.php
+→ Generate new OTP
+
+
+SCENARIO 3: TOO MANY ATTEMPTS (> 5)
+────────────────────────────────────
+
+User tries 5 times, all wrong
+
+✗ Attempt limit exceeded!
+→ Block further attempts
+→ Show: "❌ Bohot sari galat attempts! Baad mein try karein."
+→ Show link to request new OTP
+
+
+SCENARIO 4: INVALID EMAIL
+─────────────────────────
+
+User enters: notanemail.com (no @)
+
+✗ Email validation fails!
+→ Show error: "❌ Ghalat email format!"
+→ Don't send OTP
+
+
+═══════════════════════════════════════════════════════════════════════════════
+LOGOUT PROCESS
+═══════════════════════════════════════════════════════════════════════════════
+
+User clicks: Logout
+
+┌─────────────┐
+│  Dashboard  │
+│             │
+│  [Logout]   │ ← User clicks
+└─────────────┘
+        │
+        ↓
+┌─────────────────────────┐
+│  logout.php             │
+│                         │
+│  session_start()        │
+│  session_destroy()      │
+│  header("Location...")  │
+└─────────────────────────┘
+        │
+        ↓
+    INDEX.PHP (Home page)
+
+All session data deleted:
+- $_SESSION['user_id'] - GONE
+- $_SESSION['email'] - GONE
+- $_SESSION['username'] - GONE
+
+
+═══════════════════════════════════════════════════════════════════════════════
+COMPLETE FLOW DIAGRAM
+═══════════════════════════════════════════════════════════════════════════════
+
+                     ┌─────────────────┐
+                     │  index.php      │
+                     │  (Home Page)    │
+                     └────────┬────────┘
+                              │
+                    User clicks "Start Editing"
+                              │
+                              ↓
+                     ┌─────────────────────────┐
+                     │ request-otp.php         │
+                     │ 📧 Email Input          │
+                     └────────┬────────────────┘
+                              │
+                 User enters email, submits
+                   OTP generated & emailed
+                              │
+                              ↓
+                     ┌─────────────────────────┐
+                     │ verify-otp.php          │
+                     │ 🔐 Code Verification   │
+                     └────────┬────────────────┘
+                              │
+                 User enters 6-digit code
+                              │
+                    Check code, expiry, attempts
+                              │
+                  ┌───────────┴───────────┐
+                  │                       │
+              ✅ VALID                ❌ INVALID
+                  │                       │
+                  ↓                       ↓
+             ┌──────────┐          Request new OTP
+             │ Session  │
+             │ Created  │
+             └────┬─────┘
+                  │
+                  ↓
+         ┌─────────────────────────┐
+         │ dashboard.php           │
+         │ ✅ USER LOGGED IN       │
+         │ Welcome, [username]     │
+         └────────┬────────────────┘
+                  │
+          User browses dashboard
+                  │
+                  ↓
+         ┌─────────────────┐
+         │  [Logout Button]│
+         └────────┬────────┘
+                  │
+                  ↓
+         ┌─────────────────┐
+         │  logout.php     │
+         │ Session destroy │
+         └────────┬────────┘
+                  │
+                  ↓
+         Back to index.php (Home)
+
+
+═══════════════════════════════════════════════════════════════════════════════
+TECHNICAL DETAILS
+═══════════════════════════════════════════════════════════════════════════════
+
+OTP GENERATION:
+function generateOTP() {
+    return str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+}
+
+Examples:
+- random_int(0, 999999) → 5
+- str_pad('5', 6, '0', STR_PAD_LEFT) → '000005'
+- Result: "000005" ✓
+
+EMAIL SENDING:
+function sendOTPEmail($email, $otp) {
+    $subject = "🔐 Your AI Studio Verification Code";
+    $htmlBody = "...OTP: $otp...";
+    $headers = "MIME-Version: 1.0\r\n...";
+    return mail($email, $subject, $htmlBody, $headers);
+}
+
+OTP EXPIRY CHECK:
+function isOTPExpired($createdAt) {
+    $createdTime = strtotime($createdAt);
+    $currentTime = time();
+    $diffMinutes = ($currentTime - $createdTime) / 60;
+    return $diffMinutes > 10;
+}
+
+Examples:
+- Created: 15:30:45
+- Current: 15:31:00 (15 seconds) → NOT EXPIRED
+- Current: 15:40:00 (10 minutes) → NOT EXPIRED (equal)
+- Current: 15:41:00 (11 minutes) → EXPIRED ✓
+
+
+═══════════════════════════════════════════════════════════════════════════════
+DATABASE JOURNEY
+═══════════════════════════════════════════════════════════════════════════════
+
+INITIAL STATE:
+users table is EMPTY
+
+AFTER request-otp.php (New user):
+┌────┬──────────────────┬──────────┬─────────────────────┬──────────────┐
+│ id │ email            │ otp_code │ otp_created_at      │ is_verified  │
+├────┼──────────────────┼──────────┼─────────────────────┼──────────────┤
+│ 1  │ test@example.com │ 462891   │ 2024-06-18 15:30:45 │ 0 (FALSE)    │
+└────┴──────────────────┴──────────┴─────────────────────┴──────────────┘
+
+AFTER verify-otp.php (Correct verification):
+┌────┬──────────────────┬──────────┬─────────────────────┬──────────────┐
+│ id │ email            │ otp_code │ otp_created_at      │ is_verified  │
+├────┼──────────────────┼──────────┼─────────────────────┼──────────────┤
+│ 1  │ test@example.com │ NULL     │ 2024-06-18 15:30:45 │ 1 (TRUE)     │
+└────┴──────────────────┴──────────┴─────────────────────┴──────────────┘
+
+AFTER logout.php:
+- Session destroyed
+- Database unchanged (user still exists, still verified)
+- Can login again anytime
+
+
+═══════════════════════════════════════════════════════════════════════════════
+KEY SECURITY FEATURES
+═══════════════════════════════════════════════════════════════════════════════
+
+✅ OTP expires after 10 minutes
+✅ Only 5 attempts allowed
+✅ OTP cleared after successful verification
+✅ Email validation required
+✅ Password hashing (PASSWORD_DEFAULT)
+✅ Session-based authentication
+✅ PDO prepared statements (SQL injection prevention)
+✅ CSRF-ready structure
+✅ HTTPS-ready
+
+
+═══════════════════════════════════════════════════════════════════════════════
+═══════════════════════════════════════════════════════════════════════════════
